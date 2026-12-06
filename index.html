@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نوفا تك | NovaTech — الجيل القادم من التطبيقات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-hover: #1a2030;
+      --border: #232a3b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.16);
+      --success: #10b981;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-glow: rgba(37, 99, 235, 0.1);
+      --success: #059669;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; direction: ltr; unicode-bidi: embed; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .btn-icon {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .btn-icon:hover { background: var(--surface-hover); }
+
+    /* Hero */
+    .hero {
+      padding: 84px 0 64px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 18px;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      max-width: 640px;
+      margin: 0 auto 32px;
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .btn-primary, .btn-secondary {
+      padding: 12px 26px;
+      border-radius: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.98rem;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-primary:hover, .btn-secondary:hover { transform: translateY(-2px); }
+
+    /* Sections */
+    section { padding: 64px 0; border-top: 1px solid var(--border); }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 { font-size: 1.8rem; font-weight: 800; }
+    .section-head p { color: var(--muted); font-size: 0.98rem; }
+
+    .search-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      width: 260px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    .search-box:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+    /* Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-3px); }
+
+    .app-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .app-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .app-title { font-size: 1.15rem; font-weight: 700; }
+    .app-meta { font-size: 0.82rem; color: var(--muted); }
+    .app-desc { color: var(--muted); font-size: 0.94rem; margin-bottom: 16px; }
+
+    .sha-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .sha-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .copy-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    .download-btn {
+      display: block;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .download-btn:hover { opacity: 0.92; }
+
+    /* Blog */
+    .blog-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--success);
+      margin-bottom: 8px;
+    }
+    .blog-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+    .blog-excerpt { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+    .read-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      align-self: flex-start;
+    }
+    .read-btn:hover { border-color: var(--accent); }
+
+    /* Modal */
+    dialog {
+      margin: auto;
+      max-width: 680px;
+      width: 92%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+    .modal-body p { color: var(--muted); margin-bottom: 14px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .search-box { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo">
+        <span class="logo-dot"></span>
+        <span>NovaTech</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#store">متجر APK</a></li>
+        <li><a href="#blog">المدونة التقنية</a></li>
+      </ul>
+      <button id="themeToggle" class="btn-icon" type="button">الوضع الفاتح</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="border-top: none;">
+      <span class="badge">تطوير تطبيقات الجيل القادم</span>
+      <h1>برمجيات سريعة، ذكية،<br />ومفتوحة للمستقبل</h1>
+      <p>
+        نبني تطبيقات أندرويد وخدمات سحابية عالية الأداء بتجربة مستخدم مبسطة، مع توزيع مباشر وآمن لملفات APK وتوثيق هندسي شفاف.
+      </p>
+      <div class="hero-actions">
+        <a href="#store" class="btn-primary">تصفح متجر APK</a>
+        <a href="#blog" class="btn-secondary">اقرأ المدونة</a>
+      </div>
+    </section>
+
+    <section id="store">
+      <div class="section-head">
+        <div>
+          <h2>متجر ملفات APK</h2>
+          <p>إصدارات موقعة ومفحوصة ببصمة التحقق SHA-256</p>
+        </div>
+        <input id="apkSearch" class="search-box" type="search" placeholder="ابحث عن تطبيق..." />
+      </div>
+      <div id="apkGrid" class="grid"></div>
+    </section>
+
+    <section id="blog">
+      <div class="section-head">
+        <div>
+          <h2>المدونة الهندسية</h2>
+          <p>مقالات تقنية حول معمارية التطبيقات والأداء والأمان</p>
+        </div>
+      </div>
+      <div id="blogGrid" class="grid"></div>
+    </section>
+  </main>
+
+  <dialog id="blogModal">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button id="closeModal" class="btn-icon" type="button">إغلاق</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+  </dialog>
+
+  <footer>
+    <div class="container">
+      © 2026 NovaTech — مبني ببساطة وأداء عالٍ.
+    </div>
+  </footer>
+
+  <script>
+    // 1. بيانات التطبيقات (عدّلها أو أضف تطبيقاتك هنا)
+    const apps = [
+      {
+        name: "Nova Browser",
+        code: "NB",
+        version: "v2.4.0",
+        size: "18.4 MB",
+        desc: "متصفح خفيف وسريع يركز على الخصوصية وحظر التتبع دون استهلاك الذاكرة.",
+        sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        url: "apks/nova-browser-v2.4.0.apk"
+      },
+      {
+        name: "Nova Cloud Drive",
+        code: "NC",
+        version: "v1.9.2",
+        size: "24.1 MB",
+        desc: "مزامنة ملفات مشفرة من الطرف إلى الطرف مع وصول فوري بدون تعقيد.",
+        sha256: "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+        url: "apks/nova-cloud-v1.9.2.apk"
+      },
+      {
+        name: "Nova Notes AI",
+        code: "NN",
+        version: "v3.0.1",
+        size: "14.7 MB",
+        desc: "تطبيق ملاحظات تقني يدعم Markdown والعمل الكامل بدون اتصال بالإنترنت.",
+        sha256: "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+        url: "apks/nova-notes-v3.0.1.apk"
+      }
+    ];
+
+    // 2. بيانات مقالات المدونة (أضف مقالاتك هنا)
+    const posts = [
+      {
+        tag: "هندسة الأداء",
+        title: "كيف نقلص وقت تشغيل تطبيقات أندرويد إلى أقل من 400 مللي ثانية",
+        date: "2026-12-01",
+        excerpt: "نظرة عملية على تحسين Baseline Profiles وتقليل الاعتماديات الثقيلة عند الإقلاع.",
+        content: [
+          "أكبر سبب لبطء التطبيقات الحديثة هو تحميل مكتبات غير ضرورية أثناء التشغيل الأولي (Cold Start).",
+          "في تطبيقاتنا نعتمد على التهيئة الكسولة (Lazy Initialization) وتوليد Baseline Profiles لترجمة المسارات الحرجة مسبقاً، مما يخفض زمن الإقلاع بنسبة تفوق 45%."
+        ]
+      },
+      {
+        tag: "أمان التوزيع",
+        title: "لماذا نوفر بصمة SHA-256 مع كل ملف APK؟",
+        date: "2026-11-22",
+        excerpt: "آلية التحقق التشفيري التي تضمن عدم تعديل ملف التطبيق أثناء النقل أو الاستضافة.",
+        content: [
+          "عند تحميل ملف APK مباشرة من الويب، يحتاج المستخدم والمطور إلى إثبات قاطع بأن الملف مطابق تماماً للنسخة الموقعة من الشركة.",
+          "بصمة SHA-256 تمنحك توقيعاً فريداً للملف؛ أي تغيير ولو في بايت واحد سيغير البصمة بالكامل ويكشف التلاعب فوراً."
+        ]
+      }
+    ];
+
+    // عرض التطبيقات
+    const apkGrid = document.getElementById("apkGrid");
+    function renderApps(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const filtered = apps.filter(a => a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q));
+      apkGrid.innerHTML = filtered.map((app, i) => `
+        <article class="card">
+          <div>
+            <div class="app-top">
+              <div class="app-icon mono">${app.code}</div>
+              <div>
+                <div class="app-title">${app.name}</div>
+                <div class="app-meta mono">${app.version} • ${app.size}</div>
+              </div>
+            </div>
+            <p class="app-desc">${app.desc}</p>
+            <div class="sha-row">
+              <span class="sha-text mono" title="${app.sha256}">SHA-256: ${app.sha256}</span>
+              <button class="copy-btn" onclick="copySha('${app.sha256}', this)">نسخ</button>
+            </div>
+          </div>
+          <a class="download-btn" href="${app.url}" download>تحميل APK</a>
+        </article>
+      `).join("");
+    }
+
+    window.copySha = function(hash, btn) {
+      navigator.clipboard.writeText(hash);
+      const old = btn.textContent;
+      btn.textContent = "تم النسخ";
+      setTimeout(() => btn.textContent = old, 1500);
+    };
+
+    document.getElementById("apkSearch").addEventListener("input", (e) => {
+      renderApps(e.target.value);
+    });
+
+    // عرض المدونة
+    const blogGrid = document.getElementById("blogGrid");
+    const modal = document.getElementById("blogModal");
+    blogGrid.innerHTML = posts.map((post, idx) => `
+      <article class="card">
+        <div>
+          <span class="blog-tag">${post.tag} • <span class="mono">${post.date}</span></span>
+          <h3 class="blog-title">${post.title}</h3>
+          <p class="blog-excerpt">${post.excerpt}</p>
+        </div>
+        <button class="read-btn" onclick="openPost(${idx})">قراءة المقال</button>
+      </article>
+    `).join("");
+
+    window.openPost = function(idx) {
+      const p = posts[idx];
+      document.getElementById("modalTitle").textContent = p.title;
+      document.getElementById("modalBody").innerHTML = p.content.map(t => `<p>${t}</p>`).join("");
+      modal.showModal();
+    };
+    document.getElementById("closeModal").addEventListener("click", () => modal.close());
+
+    // تبديل الثيم
+    const themeBtn = document.getElementById("themeToggle");
+    themeBtn.addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      themeBtn.textContent = next === "dark" ? "الوضع الفاتح" : "الوضع الداكن";
+    });
+
+    renderApps();
+  </script>
+</body>
+</html>
