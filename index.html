@@ -388,67 +388,19 @@
   </footer>
 
   <script>
-    // 1. بيانات التطبيقات (عدّلها أو أضف تطبيقاتك هنا)
-    const apps = [
-      {
-        name: "Nova Browser",
-        code: "NB",
-        version: "v2.4.0",
-        size: "18.4 MB",
-        desc: "متصفح خفيف وسريع يركز على الخصوصية وحظر التتبع دون استهلاك الذاكرة.",
-        sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        url: "apks/nova-browser-v2.4.0.apk"
-      },
-      {
-        name: "Nova Cloud Drive",
-        code: "NC",
-        version: "v1.9.2",
-        size: "24.1 MB",
-        desc: "مزامنة ملفات مشفرة من الطرف إلى الطرف مع وصول فوري بدون تعقيد.",
-        sha256: "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
-        url: "apks/nova-cloud-v1.9.2.apk"
-      },
-      {
-        name: "Nova Notes AI",
-        code: "NN",
-        version: "v3.0.1",
-        size: "14.7 MB",
-        desc: "تطبيق ملاحظات تقني يدعم Markdown والعمل الكامل بدون اتصال بالإنترنت.",
-        sha256: "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
-        url: "apks/nova-notes-v3.0.1.apk"
-      }
-    ];
+    let apps = [];
+    let posts = [];
 
-    // 2. بيانات مقالات المدونة (أضف مقالاتك هنا)
-    const posts = [
-      {
-        tag: "هندسة الأداء",
-        title: "كيف نقلص وقت تشغيل تطبيقات أندرويد إلى أقل من 400 مللي ثانية",
-        date: "2026-12-01",
-        excerpt: "نظرة عملية على تحسين Baseline Profiles وتقليل الاعتماديات الثقيلة عند الإقلاع.",
-        content: [
-          "أكبر سبب لبطء التطبيقات الحديثة هو تحميل مكتبات غير ضرورية أثناء التشغيل الأولي (Cold Start).",
-          "في تطبيقاتنا نعتمد على التهيئة الكسولة (Lazy Initialization) وتوليد Baseline Profiles لترجمة المسارات الحرجة مسبقاً، مما يخفض زمن الإقلاع بنسبة تفوق 45%."
-        ]
-      },
-      {
-        tag: "أمان التوزيع",
-        title: "لماذا نوفر بصمة SHA-256 مع كل ملف APK؟",
-        date: "2026-11-22",
-        excerpt: "آلية التحقق التشفيري التي تضمن عدم تعديل ملف التطبيق أثناء النقل أو الاستضافة.",
-        content: [
-          "عند تحميل ملف APK مباشرة من الويب، يحتاج المستخدم والمطور إلى إثبات قاطع بأن الملف مطابق تماماً للنسخة الموقعة من الشركة.",
-          "بصمة SHA-256 تمنحك توقيعاً فريداً للملف؛ أي تغيير ولو في بايت واحد سيغير البصمة بالكامل ويكشف التلاعب فوراً."
-        ]
-      }
-    ];
-
-    // عرض التطبيقات
     const apkGrid = document.getElementById("apkGrid");
+    const blogGrid = document.getElementById("blogGrid");
+    const modal = document.getElementById("blogModal");
+
     function renderApps(filter = "") {
       const q = filter.trim().toLowerCase();
-      const filtered = apps.filter(a => a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q));
-      apkGrid.innerHTML = filtered.map((app, i) => `
+      const filtered = apps.filter(a =>
+        a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q)
+      );
+      apkGrid.innerHTML = filtered.map(app => `
         <article class="card">
           <div>
             <div class="app-top">
@@ -469,6 +421,19 @@
       `).join("");
     }
 
+    function renderPosts() {
+      blogGrid.innerHTML = posts.map((post, idx) => `
+        <article class="card">
+          <div>
+            <span class="blog-tag">${post.tag} • <span class="mono">${post.date}</span></span>
+            <h3 class="blog-title">${post.title}</h3>
+            <p class="blog-excerpt">${post.excerpt}</p>
+          </div>
+          <button class="read-btn" onclick="openPost(${idx})">قراءة المقال</button>
+        </article>
+      `).join("");
+    }
+
     window.copySha = function(hash, btn) {
       navigator.clipboard.writeText(hash);
       const old = btn.textContent;
@@ -476,33 +441,16 @@
       setTimeout(() => btn.textContent = old, 1500);
     };
 
-    document.getElementById("apkSearch").addEventListener("input", (e) => {
-      renderApps(e.target.value);
-    });
-
-    // عرض المدونة
-    const blogGrid = document.getElementById("blogGrid");
-    const modal = document.getElementById("blogModal");
-    blogGrid.innerHTML = posts.map((post, idx) => `
-      <article class="card">
-        <div>
-          <span class="blog-tag">${post.tag} • <span class="mono">${post.date}</span></span>
-          <h3 class="blog-title">${post.title}</h3>
-          <p class="blog-excerpt">${post.excerpt}</p>
-        </div>
-        <button class="read-btn" onclick="openPost(${idx})">قراءة المقال</button>
-      </article>
-    `).join("");
-
     window.openPost = function(idx) {
       const p = posts[idx];
       document.getElementById("modalTitle").textContent = p.title;
       document.getElementById("modalBody").innerHTML = p.content.map(t => `<p>${t}</p>`).join("");
       modal.showModal();
     };
-    document.getElementById("closeModal").addEventListener("click", () => modal.close());
 
-    // تبديل الثيم
+    document.getElementById("closeModal").addEventListener("click", () => modal.close());
+    document.getElementById("apkSearch").addEventListener("input", (e) => renderApps(e.target.value));
+
     const themeBtn = document.getElementById("themeToggle");
     themeBtn.addEventListener("click", () => {
       const root = document.documentElement;
@@ -511,7 +459,17 @@
       themeBtn.textContent = next === "dark" ? "الوضع الفاتح" : "الوضع الداكن";
     });
 
-    renderApps();
+    fetch("data.json")
+      .then(res => res.json())
+      .then(data => {
+        apps = data.apps || [];
+        posts = data.posts || [];
+        renderApps();
+        renderPosts();
+      })
+      .catch(() => {
+        apkGrid.innerHTML = "<p>تعذر تحميل البيانات حالياً.</p>";
+      });
   </script>
 </body>
 </html>
