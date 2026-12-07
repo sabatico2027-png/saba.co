@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الإدارة | سبأ للتكنولوجيا والابتكار</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --border: #232a3b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; direction: ltr; unicode-bidi: embed; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      margin-bottom: 28px;
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav h1 { font-size: 1.2rem; font-weight: 800; }
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+    .btn:hover { opacity: 0.9; }
+
+    /* KPIs */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .stat-label { color: var(--muted); font-size: 0.85rem; }
+    .stat-val { font-size: 1.8rem; font-weight: 800; margin-top: 4px; }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+    .panel h2 { font-size: 1.2rem; margin-bottom: 16px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    input, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    textarea { min-height: 110px; resize: vertical; margin-bottom: 12px; }
+    input:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+    .item-list { display: grid; gap: 12px; margin-top: 16px; }
+    .item-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .item-info h3 { font-size: 1rem; margin-bottom: 2px; }
+    .item-info p { font-size: 0.84rem; color: var(--muted); }
+    .item-actions { display: flex; gap: 8px; }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--success);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <h1>لوحة الإدارة — سبأ للتكنولوجيا والابتكار</h1>
+      <div class="nav-actions">
+        <a href="./" class="btn">عرض الموقع</a>
+        <button class="btn" onclick="copyJson()">نسخ data.json</button>
+        <button class="btn btn-success" onclick="publishToGitHub()">نشر التغييرات إلى GitHub</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- الإحصائيات -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">إجمالي المقالات المنشورة</div>
+        <div class="stat-val" id="statPosts">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">التطبيقات في المتجر</div>
+        <div class="stat-val" id="statApps">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">زيارات هذه الجلسة (محلي)</div>
+        <div class="stat-val" id="statVisits">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">حالة النشر</div>
+        <div class="stat-val" id="statSync" style="font-size: 1.1rem; color: var(--success);">متصل محلياً</div>
+      </div>
+    </section>
+
+    <!-- إعدادات النشر المباشر على GitHub -->
+    <section class="panel">
+      <h2>إعدادات النشر المباشر (GitHub API)</h2>
+      <div class="form-grid">
+        <input id="ghOwner" placeholder="اسم حساب GitHub (مثال: saba-tech)" />
+        <input id="ghRepo" placeholder="اسم المستودع (مثال: website)" />
+        <input id="ghToken" type="password" placeholder="GitHub Token (يُحفظ في متصفحك فقط)" />
+      </div>
+      <p style="font-size: 0.82rem; color: var(--muted);">
+        تُحفظ بيانات الربط في متصفحك فقط (`localStorage`) ولا تُرفع إلى GitHub.
+      </p>
+      <div id="publishStatus" class="status-msg"></div>
+    </section>
+
+    <!-- إدارة المقالات -->
+    <section class="panel">
+      <h2 id="postFormTitle">نشر مقال جديد</h2>
+      <div class="form-grid">
+        <input id="postTitle" placeholder="عنوان المقال" />
+        <input id="postTag" placeholder="التصنيف (مثال: هندسة الأداء)" />
+        <input id="postDate" type="date" />
+      </div>
+      <input id="postExcerpt" placeholder="ملخص قصير للمقال" style="margin-bottom: 12px;" />
+      <textarea id="postContent" placeholder="نص المقال (اكتب كل فقرة في سطر مستقل)"></textarea>
+      <div class="nav-actions">
+        <button class="btn btn-primary" onclick="savePost()">حفظ المقال</button>
+        <button class="btn" onclick="resetPostForm()">إلغاء التعديل</button>
+      </div>
+      <div id="postsList" class="item-list"></div>
+    </section>
+
+    <!-- إدارة التطبيقات -->
+    <section class="panel">
+      <h2 id="appFormTitle">إضافة تطبيق APK جديد</h2>
+      <div class="form-grid">
+        <input id="appName" placeholder="اسم التطبيق" />
+        <input id="appCode" placeholder="رمز مختصر (مثال: SB)" />
+        <input id="appVersion" placeholder="الإصدار (مثال: v1.0.0)" />
+        <input id="appSize" placeholder="الحجم (مثال: 16 MB)" />
+      </div>
+      <div class="form-grid">
+        <input id="appUrl" placeholder="رابط التحميل (مثال: apks/app.apk أو رابط Release)" />
+        <input id="appSha" placeholder="بصمة SHA-256" />
+      </div>
+      <input id="appDesc" placeholder="وصف مختصر للتطبيق" style="margin-bottom: 12px;" />
+      <div class="nav-actions">
+        <button class="btn btn-primary" onclick="saveApp()">حفظ التطبيق</button>
+        <button class="btn" onclick="resetAppForm()">إلغاء التعديل</button>
+      </div>
+      <div id="appsList" class="item-list"></div>
+    </section>
+  </main>
+
+  <script>
+    let data = { apps: [], posts: [] };
+    let editPostIdx = -1;
+    let editAppIdx = -1;
+
+    // عداد زيارات محلي بسيط (للإحصائيات الحقيقية لجميع الزوار أضف Cloudflare Web Analytics أو GoatCounter)
+    const visits = Number(localStorage.getItem("saba_admin_visits") || 0) + 1;
+    localStorage.setItem("saba_admin_visits", visits);
+    document.getElementById("statVisits").textContent = visits;
+
+    // استرجاع إعدادات GitHub المحفوظة في المتصفح
+    ["ghOwner", "ghRepo", "ghToken"].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = localStorage.getItem(id) || "";
+      el.addEventListener("input", () => localStorage.setItem(id, el.value.trim()));
+    });
+
+    function renderAll() {
+      document.getElementById("statPosts").textContent = data.posts.length;
+      document.getElementById("statApps").textContent = data.apps.length;
+
+      document.getElementById("postsList").innerHTML = data.posts.map((p, i) => `
+        <div class="item-row">
+          <div class="item-info">
+            <h3>${p.title}</h3>
+            <p>${p.tag} • <span class="mono">${p.date}</span></p>
+          </div>
+          <div class="item-actions">
+            <button class="btn" onclick="editPost(${i})">تعديل</button>
+            <button class="btn btn-danger" onclick="deletePost(${i})">حذف</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("appsList").innerHTML = data.apps.map((a, i) => `
+        <div class="item-row">
+          <div class="item-info">
+            <h3>${a.name} <span class="mono" style="font-size:0.8rem;">(${a.version})</span></h3>
+            <p>${a.desc}</p>
+          </div>
+          <div class="item-actions">
+            <button class="btn" onclick="editApp(${i})">تعديل</button>
+            <button class="btn btn-danger" onclick="deleteApp(${i})">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // عمليات المقالات
+    window.savePost = function() {
+      const title = document.getElementById("postTitle").value.trim();
+      const tag = document.getElementById("postTag").value.trim() || "تقنية";
+      const date = document.getElementById("postDate").value || new Date().toISOString().slice(0, 10);
+      const excerpt = document.getElementById("postExcerpt").value.trim();
+      const content = document.getElementById("postContent").value.split("\n").map(s => s.trim()).filter(Boolean);
+      if (!title || !content.length) return alert("يرجى إدخال عنوان المقال ونصه.");
+
+      const item = { tag, title, date, excerpt, content };
+      if (editPostIdx >= 0) data.posts[editPostIdx] = item;
+      else data.posts.unshift(item);
+
+      resetPostForm();
+      renderAll();
+    };
+
+    window.editPost = function(i) {
+      const p = data.posts[i];
+      editPostIdx = i;
+      document.getElementById("postFormTitle").textContent = "تعديل المقال";
+      document.getElementById("postTitle").value = p.title;
+      document.getElementById("postTag").value = p.tag;
+      document.getElementById("postDate").value = p.date;
+      document.getElementById("postExcerpt").value = p.excerpt;
+      document.getElementById("postContent").value = p.content.join("\n");
+      window.scrollTo({ top: 200, behavior: "smooth" });
+    };
+
+    window.deletePost = function(i) {
+      if (!confirm("هل أنت متأكد من حذف هذا المقال؟")) return;
+      data.posts.splice(i, 1);
+      renderAll();
+    };
+
+    window.resetPostForm = function() {
+      editPostIdx = -1;
+      document.getElementById("postFormTitle").textContent = "نشر مقال جديد";
+      ["postTitle", "postTag", "postDate", "postExcerpt", "postContent"].forEach(id => document.getElementById(id).value = "");
+    };
+
+    // عمليات التطبيقات
+    window.saveApp = function() {
+      const name = document.getElementById("appName").value.trim();
+      const code = document.getElementById("appCode").value.trim() || "AP";
+      const version = document.getElementById("appVersion").value.trim() || "v1.0.0";
+      const size = document.getElementById("appSize").value.trim() || "10 MB";
+      const url = document.getElementById("appUrl").value.trim() || "#";
+      const sha256 = document.getElementById("appSha").value.trim() || "pending";
+      const desc = document.getElementById("appDesc").value.trim();
+      if (!name) return alert("يرجى إدخال اسم التطبيق.");
+
+      const item = { name, code, version, size, desc, sha256, url };
+      if (editAppIdx >= 0) data.apps[editAppIdx] = item;
+      else data.apps.unshift(item);
+
+      resetAppForm();
+      renderAll();
+    };
+
+    window.editApp = function(i) {
+      const a = data.apps[i];
+      editAppIdx = i;
+      document.getElementById("appFormTitle").textContent = "تعديل بيانات التطبيق";
+      document.getElementById("appName").value = a.name;
+      document.getElementById("appCode").value = a.code;
+      document.getElementById("appVersion").value = a.version;
+      document.getElementById("appSize").value = a.size;
+      document.getElementById("appUrl").value = a.url;
+      document.getElementById("appSha").value = a.sha256;
+      document.getElementById("appDesc").value = a.desc;
+    };
+
+    window.deleteApp = function(i) {
+      if (!confirm("هل أنت متأكد من حذف هذا التطبيق؟")) return;
+      data.apps.splice(i, 1);
+      renderAll();
+    };
+
+    window.resetAppForm = function() {
+      editAppIdx = -1;
+      document.getElementById("appFormTitle").textContent = "إضافة تطبيق APK جديد";
+      ["appName", "appCode", "appVersion", "appSize", "appUrl", "appSha", "appDesc"].forEach(id => document.getElementById(id).value = "");
+    };
+
+    window.copyJson = function() {
+      navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+      alert("تم نسخ data.json المحدّث.");
+    };
+
+    function toBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    window.publishToGitHub = async function() {
+      const owner = document.getElementById("ghOwner").value.trim();
+      const repo = document.getElementById("ghRepo").value.trim();
+      const token = document.getElementById("ghToken").value.trim();
+      const status = document.getElementById("publishStatus");
+
+      if (!owner || !repo || !token) {
+        return alert("أدخل اسم الحساب والمستودع ورمز GitHub Token أولاً.");
+      }
+
+      status.style.color = "var(--accent)";
+      status.textContent = "جاري النشر إلى GitHub...";
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data.json`;
+        const getRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}` } });
+        const fileInfo = getRes.ok ? await getRes.json() : {};
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: "تحديث المحتوى عبر لوحة الإدارة",
+            content: toBase64(JSON.stringify(data, null, 2)),
+            sha: fileInfo.sha
+          })
+        });
+
+        if (!putRes.ok) throw new Error("فشل النشر، تأكد من صلاحيات Token.");
+        status.style.color = "var(--success)";
+        status.textContent = "تم نشر التعديلات بنجاح! سيظهر التحديث في الموقع خلال دقيقة.";
+        document.getElementById("statSync").textContent = "تم النشر";
+      } catch (err) {
+        status.style.color = "var(--danger)";
+        status.textContent = err.message;
+      }
+    };
+
+    fetch("data.json")
+      .then(r => r.json())
+      .then(d => {
+        data = d;
+        renderAll();
+      });
+  </script>
+</body>
+</html>
