@@ -58,6 +58,7 @@
       align-items: center;
       justify-content: space-between;
       height: 68px;
+      gap: 12px;
     }
     .logo {
       font-size: 1.15rem;
@@ -91,6 +92,11 @@
     }
     .nav-links a:hover { color: var(--text); }
 
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
     .btn-icon {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -101,6 +107,7 @@
       font-family: inherit;
       font-weight: 600;
       font-size: 0.85rem;
+      text-decoration: none;
       flex-shrink: 0;
     }
     .btn-icon:hover { background: var(--surface-hover); }
@@ -336,7 +343,10 @@
         <li><a href="#store">متجر APK</a></li>
         <li><a href="#blog">المدونة التقنية</a></li>
       </ul>
-      <button id="themeToggle" class="btn-icon" type="button">الوضع الفاتح</button>
+      <div class="nav-actions">
+        <a href="admin.html" class="btn-icon">لوحة الإدارة</a>
+        <button id="themeToggle" class="btn-icon" type="button">الوضع الفاتح</button>
+      </div>
     </div>
   </header>
 
